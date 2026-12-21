@@ -19,7 +19,7 @@
 import { ChartProps, TimeseriesDataRecord } from '@superset-ui/core';
 
 export default function transformProps(chartProps: ChartProps) {
-  const { width, height, formData, queriesData } = chartProps;
+  const { width, height, formData, queriesData, hooks, filterState, } = chartProps;
   const data = queriesData[0].data as TimeseriesDataRecord[];
 
   return {
@@ -27,5 +27,7 @@ export default function transformProps(chartProps: ChartProps) {
     height,
     data,
     formData,
+    hooks,
+    filterState,
   };
 }

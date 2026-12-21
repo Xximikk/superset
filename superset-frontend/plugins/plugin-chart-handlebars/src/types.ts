@@ -22,6 +22,7 @@ import {
   QueryMode,
   TimeGranularity,
   TimeseriesDataRecord,
+  DataMask,
 } from '@superset-ui/core';
 
 export interface HandlebarsStylesProps {
@@ -59,4 +60,8 @@ export type HandlebarsProps = HandlebarsStylesProps &
     data: TimeseriesDataRecord[];
     // add typing here for the props you pass in from transformProps.ts!
     formData: HandlebarsQueryFormData;
+    hooks?: {
+      setDataMask: (dataMask: DataMask) => void;
+    };
+    filterState?: any;
   };

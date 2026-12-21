@@ -17,7 +17,8 @@
  * under the License.
  */
 import { styled } from '@apache-superset/core/theme';
-import { createRef } from 'react';
+import { DataMask } from '@apache-superset/core';
+import { createRef, MouseEvent, } from 'react';
 import { HandlebarsViewer } from './components/Handlebars/HandlebarsViewer';
 import { HandlebarsProps, HandlebarsStylesProps } from './types';
 
@@ -30,20 +31,59 @@ const Styles = styled.div<HandlebarsStylesProps>`
 `;
 
 export default function Handlebars(props: HandlebarsProps) {
-  const { data, height, width, formData } = props;
-  const styleTemplateSource = formData.styleTemplate
+  const { data, height, width, formData, hooks, filterState } = props;
+  const styleSource = formData.styleTemplate
     ? `<style>${formData.styleTemplate}</style>`
-    : '';
-  const handlebarTemplateSource = formData.handlebarsTemplate
+    : undefined;
+  const templateSource = formData.handlebarsTemplate
     ? formData.handlebarsTemplate
     : '{{data}}';
-  const templateSource = `${handlebarTemplateSource}\n${styleTemplateSource} `;
 
   const rootElem = createRef<HTMLDivElement>();
 
+  const handleContainerClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (!hooks?.setDataMask) return;
+
+    const target = e.target as HTMLElement;
+
+    const filterElement = target.closest('.use-cross-filter') as HTMLElement | null;
+
+    if (filterElement) {
+      const column = filterElement.dataset.column;
+      const value = filterElement.dataset.value;
+
+      if (column && value) {
+        const isCurrentlySelected = filterState?.value?.includes(value);
+
+        const dataMask: DataMask = {
+          extraFormData: {
+            filters: isCurrentlySelected
+              ? []
+              : [
+                {
+                  col: column,
+                  op: 'IN',
+                  val: [value]
+                },
+              ],
+          },
+          filterState: {
+            value: isCurrentlySelected ? [] : [value],
+          },
+        };
+
+        hooks.setDataMask(dataMask);
+      }
+    }
+  }
+
   return (
-    <Styles ref={rootElem} height={height} width={width}>
-      <HandlebarsViewer data={{ data }} templateSource={templateSource} />
+    <Styles ref={rootElem} height={height} width={width} onClick={handleContainerClick}>
+      <HandlebarsViewer
+        data={{ data }}
+        templateSource={templateSource}
+        styleSource={styleSource}
+      />
     </Styles>
   );
 }
